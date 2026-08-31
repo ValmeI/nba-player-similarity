@@ -28,6 +28,7 @@ fi
 DRY_RUN=false
 SKIP_BUILD=false
 DO_INGEST=false
+ALLOW_DIRTY=false
 HEALTH_CHECK_TIMEOUT=60  # seconds to wait for services to be ready
 
 # ============================================================================
@@ -49,6 +50,7 @@ usage() {
     --skip-build        Pull code only, skip Docker rebuild
     --ingest            Re-ingest data after deploy (needed when vector size changes)
     --wait SECONDS      Health check timeout in seconds (default: 60)
+    --allow-dirty       Deploy origin/BRANCH even if local has uncommitted work
 
   EXAMPLES
     ./deploy.sh                          Deploy main branch (pull + rebuild)
@@ -214,14 +216,43 @@ sync_env_docker() {
 check_local() {
     log_section "Local Check"
 
-    # Warn if local has unpushed commits
-    local ahead
-    ahead=$(git rev-list --count "origin/$DEPLOY_BRANCH..HEAD" 2>/dev/null || echo "0")
-    if [[ "$ahead" -gt 0 ]]; then
-        log_warning "You have $ahead unpushed commit(s) on $DEPLOY_BRANCH — push first if you want them deployed"
-    else
-        log_success "Local is in sync with origin/$DEPLOY_BRANCH"
+    local branch
+    branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
+    if [[ "$branch" != "$DEPLOY_BRANCH" ]]; then
+        log_warning "On local branch '$branch' but deploying '$DEPLOY_BRANCH'"
     fi
+
+    git fetch origin "$DEPLOY_BRANCH" --quiet 2>/dev/null \
+        || log_warning "Could not fetch origin — sync state below may be stale"
+
+    local dirty ahead
+    dirty=$(git status --porcelain)
+    ahead=$(git rev-list --count "origin/$DEPLOY_BRANCH..HEAD" 2>/dev/null || echo "0")
+
+    if [[ -z "$dirty" && "$ahead" -eq 0 ]]; then
+        log_success "Local matches origin/$DEPLOY_BRANCH — what you see is what deploys"
+        return 0
+    fi
+
+    log_error "Local does NOT match origin/$DEPLOY_BRANCH. The NAS deploys by pulling from"
+    log_error "GitHub, so anything below is NOT part of this deploy:"
+
+    if [[ -n "$dirty" ]]; then
+        log_error "  uncommitted changes:"
+        echo "$dirty" | sed 's/^/      /'
+    fi
+    if [[ "$ahead" -gt 0 ]]; then
+        log_error "  $ahead local commit(s) not on origin/$DEPLOY_BRANCH"
+    fi
+
+    if [[ "$ALLOW_DIRTY" == true ]]; then
+        log_warning "Continuing anyway (--allow-dirty): deploying whatever origin/$DEPLOY_BRANCH holds"
+        return 0
+    fi
+
+    log_error "Aborting before any change to the NAS."
+    log_error "Commit and push, then re-run — or use --allow-dirty to deploy origin as-is."
+    exit 1
 }
 
 pull_on_nas() {
@@ -368,6 +399,7 @@ while [[ $# -gt 0 ]]; do
         --skip-build)    SKIP_BUILD=true; shift ;;
         --ingest)        DO_INGEST=true; shift ;;
         --wait)          HEALTH_CHECK_TIMEOUT="$2"; shift 2 ;;
+        --allow-dirty)   ALLOW_DIRTY=true; shift ;;
         *)               log_error "Unknown option: $1"; usage ;;
     esac
 done
