@@ -25,3 +25,4 @@ venv/
 .venv/
 qdrant_storage/
 *.tar
+nba_data/

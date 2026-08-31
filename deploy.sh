@@ -284,36 +284,6 @@ data_ingest() {
 }
 
 # ============================================================================
-# VERIFICATION
-# ============================================================================
-
-verify() {
-    log_section "Verification"
-
-    # Check containers
-    local containers
-    containers=$(remote "sudo $DOCKER compose -f $REMOTE_DIR/docker-compose.yml ps --format '{{.Name}} {{.Status}}'" 2>/dev/null || \
-                 remote "sudo $DOCKER ps --filter 'name=nba-player' --format '{{.Names}} {{.Status}}'")
-
-    if echo "$containers" | grep -qi "nba-app.*up\|nba-app.*running"; then
-        log_success "nba-app container is running"
-    else
-        log_error "nba-app container is NOT running"
-    fi
-
-    if echo "$containers" | grep -qi "streamlit.*up\|streamlit.*running"; then
-        log_success "streamlit-app container is running"
-    else
-        log_error "streamlit-app container is NOT running"
-    fi
-
-    if echo "$containers" | grep -qi "qdrant.*up\|qdrant.*running"; then
-        log_success "qdrant container is running"
-    else
-        log_error "qdrant container is NOT running"
-    fi
-
-# ============================================================================
 # HEALTH CHECKS
 # ============================================================================
 
@@ -384,7 +354,6 @@ verify() {
     local commit
     commit=$(remote "cd $REMOTE_DIR && git log -1 --oneline")
     log "Deployed commit: $commit"
-}
 }
 
 # ============================================================================

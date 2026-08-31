@@ -4,6 +4,7 @@ services:
   nba-app:
     build:
       context: .
+    image: nba-player-similarity:latest
     command: uvicorn backend.run_backend_server_main:app --host 0.0.0.0 --port 8000
     ports:
       - "8000:8000"  # FastAPI
@@ -20,8 +21,7 @@ services:
       - ./logs:/app/logs
 
   streamlit-app:
-    build:
-      context: .
+    image: nba-player-similarity:latest
     command: streamlit run streamlit_frontend/src/app.py --server.port=8501 --server.address=0.0.0.0 --server.headless true --server.enableXsrfProtection=false
     ports:
       - "8501:8501"
