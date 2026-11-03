@@ -198,7 +198,7 @@ sync_env_docker() {
     if [[ ! -f "$env_source" ]]; then
         env_source=".env_EXAMPLE"
     fi
-    ssh "${SSH_OPTS[@]}" "${SSH_HOST}" "cat > ${REMOTE_DIR}/.env_docker" < "$env_source"
+    ssh "${SSH_OPTS[@]}" "${SSH_HOST}" "cat > ${REMOTE_DIR}/.env_docker && chmod 600 ${REMOTE_DIR}/.env_docker" < "$env_source"
     log_success "Copied $env_source to NAS as .env_docker"
 
     # Inject real API keys from local .env
