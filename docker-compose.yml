@@ -2,6 +2,7 @@ version: '3.8'
 
 services:
   nba-app:
+    restart: unless-stopped
     build:
       context: .
     image: nba-player-similarity:latest
@@ -21,6 +22,7 @@ services:
       - ./logs:/app/logs
 
   streamlit-app:
+    restart: unless-stopped
     image: nba-player-similarity:latest
     command: streamlit run streamlit_frontend/src/app.py --server.port=8501 --server.address=0.0.0.0 --server.headless true --server.enableXsrfProtection=false
     ports:
@@ -37,6 +39,7 @@ services:
       - ./logs:/app/logs
 
   qdrant:
+    restart: unless-stopped
     image: qdrant/qdrant
     ports:
       - "6333:6333"  # Qdrant
