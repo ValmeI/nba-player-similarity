@@ -2,14 +2,16 @@
 FROM python:3.12-slim
 
 # Copy uv binary from official image
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /uvx /bin/
 
 # Set the working directory
 WORKDIR /app
 
 # Install dependencies first (cached layer)
-COPY requirements_minimum.txt .
-RUN uv pip install --system --no-cache -r requirements_minimum.txt
+# Install into the system Python so the CMD finds uvicorn and streamlit
+ENV UV_PROJECT_ENVIRONMENT=/usr/local
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project --no-cache
 
 # Copy the project into the container
 COPY . /app

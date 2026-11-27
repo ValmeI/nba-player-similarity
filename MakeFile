@@ -4,12 +4,6 @@ CONTAINER_NAME = $(shell docker ps --filter "name=nba-app" --format "{{.Names}}"
 DOCKER_EXEC = docker exec -it $(CONTAINER_NAME)
 REQUIRED_PORTS = 8000 8501 6333
 
-# Local venv variables
-VENV_DIR = .venv
-PYTHON = $(VENV_DIR)/bin/python
-UV = uv
-REQUIREMENTS = requirements_minimum.txt
-
 
 # ====== Docker Daemon Management ======
 .PHONY: check-docker start-docker
@@ -37,21 +31,11 @@ start-docker:
 
 
 # ====== Virtual Environment ======
-.PHONY: venv check-venv
+.PHONY: venv
 
-## Create virtual environment and install dependencies
+## Create .venv from uv.lock
 venv:
-	@echo "Creating virtual environment with uv..."
-	$(UV) venv $(VENV_DIR) --python 3.12
-	$(UV) pip install -r $(REQUIREMENTS)
-	@echo "Virtual environment ready. Activate with: source $(VENV_DIR)/bin/activate"
-
-## Check that venv exists, create if missing
-check-venv:
-	@if [ ! -f "$(PYTHON)" ]; then \
-		echo "Virtual environment not found. Run 'make venv' first."; \
-		exit 1; \
-	fi
+	uv sync
 
 
 # ====== Local Development Commands ======
@@ -66,9 +50,9 @@ kill-ports-local:
 	@echo "Ports $(REQUIRED_PORTS) are now free for local development."
 
 ## Run the backend locally
-run-backend: check-venv
+run-backend:
 	@echo "Starting FastAPI backend..."
-	$(PYTHON) -m backend.run_backend_server_main
+	uv run python -m backend.run_backend_server_main
 
 ## Run Qdrant locally
 run-qdrant:
@@ -76,19 +60,19 @@ run-qdrant:
 	docker run -d --name qdrant -p 6333:6333 qdrant/qdrant
 
 ## Run the frontend locally
-run-frontend: check-venv
+run-frontend:
 	@echo "Starting Streamlit frontend..."
-	$(VENV_DIR)/bin/streamlit run streamlit_frontend/src/app.py
+	uv run streamlit run streamlit_frontend/src/app.py
 
 ## Run data loading script locally
-data-load-local: check-venv
+data-load-local:
 	@echo "Running data loading script locally..."
-	$(PYTHON) -m tasks.data_loading.data_load_main
+	uv run python -m tasks.data_loading.data_load_main
 
 ## Run data ingestion script locally
-data-ingest-local: check-venv
+data-ingest-local:
 	@echo "Running data ingestion script locally..."
-	$(PYTHON) -m tasks.data_ingesting.ingest_data_main
+	uv run python -m tasks.data_ingesting.ingest_data_main
 
 
 # ====== Docker Deployment Commands ======
@@ -162,7 +146,7 @@ help:
 	@echo "Usage: make <command>"
 	@echo ""
 	@echo "Virtual Environment:"
-	@echo "  venv              - Create venv with uv and install dependencies"
+	@echo "  venv              - Create .venv from uv.lock (uv sync)"
 	@echo ""
 	@echo "Docker Daemon Management:"
 	@echo "  check-docker      - Check if Docker is running and start it if not"

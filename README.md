@@ -21,7 +21,7 @@ FastAPI · Streamlit · Qdrant · OpenAI · Docker
 Requires Python 3.12, [uv](https://github.com/astral-sh/uv), and Docker.
 
 ```bash
-make venv               # create venv and install deps
+make venv               # uv sync: create .venv from uv.lock
 make run-qdrant         # start Qdrant in Docker
 make data-load-local    # fetch and process NBA data
 make data-ingest-local  # ingest vectors into Qdrant
@@ -99,5 +99,6 @@ For Docker deployments, the compose file uses `.env_docker`.
 ├── docker-compose.yml
 ├── Dockerfile
 ├── Makefile
-└── requirements.txt
+├── pyproject.toml
+└── uv.lock
 ```
