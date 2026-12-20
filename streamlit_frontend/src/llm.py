@@ -1,7 +1,15 @@
 from openai import OpenAI
+from openai.types.chat import ChatCompletion
 from shared.config import settings
 
 client = OpenAI(api_key=settings.LLM_API_KEY)
+
+
+def reply_text(response: ChatCompletion) -> str:
+    content = response.choices[0].message.content
+    if content is None:
+        raise ValueError(f"LLM reply has no text, finish reason: {response.choices[0].finish_reason}")
+    return content.strip()
 
 
 def generate_analysis(user_req_players_stats: list, similar_player_stats: list) -> str:
@@ -25,7 +33,7 @@ def generate_analysis(user_req_players_stats: list, similar_player_stats: list) 
         temperature=settings.LLM_TEMPERATURE,
     )
 
-    output = response.choices[0].message.content.strip()
+    output = reply_text(response)
 
     if not output.endswith((".", "!", "?")):
         output = output.rsplit(".", 1)[0] + "."

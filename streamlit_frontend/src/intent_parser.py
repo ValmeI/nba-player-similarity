@@ -1,9 +1,7 @@
 import json
-from openai import OpenAI
 from shared.config import settings
 from shared.utils.app_logger import logger
-
-client = OpenAI(api_key=settings.LLM_API_KEY)
+from streamlit_frontend.src.llm import client, reply_text
 
 INTENT_SYSTEM_PROMPT = """You are an NBA query parser. Given a user's natural language input, extract structured information.
 
@@ -65,7 +63,7 @@ def parse_user_intent(user_input: str) -> dict:
             temperature=settings.LLM_INTENT_TEMPERATURE,
         )
 
-        raw_output = response.choices[0].message.content.strip()
+        raw_output = reply_text(response)
         logger.info(f"Intent parser raw output: {raw_output}")
 
         parsed = json.loads(raw_output)
