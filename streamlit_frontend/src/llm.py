@@ -11,7 +11,7 @@ def generate_analysis(user_req_players_stats: list, similar_player_stats: list) 
     context = (
         f"Compare {user_player} to {', '.join(similar_players)} based on their playing styles and stats. "
         "Provide a short paragraph explaining how they are similar or different, focusing on scoring, rebounding, defense, "
-        "and other shared strengths. Highlight {user_player}'s unique qualities in relation to the others. "
+        f"and other shared strengths. Highlight {user_player}'s unique qualities in relation to the others. "
         "Ensure the response has multiple sentences and is complete."
     )
 
