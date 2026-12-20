@@ -27,6 +27,7 @@ make data-load-local    # fetch and process NBA data
 make data-ingest-local  # ingest vectors into Qdrant
 make run-backend        # start FastAPI server
 make run-frontend       # start Streamlit UI
+uv run pytest           # tests (read settings from .env)
 ```
 
 Backend runs on `localhost:8000`, frontend on `localhost:8501`.
@@ -70,7 +71,7 @@ Run `./deploy.sh --help` for full options.
 
 ## Configuration
 
-Copy `.env_EXAMPLE` to `.env` and fill in your values. Key sections:
+Copy `.env_EXAMPLE` to `.env` and fill in your values. Every key is required: a missing one stops the app at startup. Key sections:
 
 - **Qdrant** — host, port, collection name, vector settings
 - **FastAPI** — host, port, worker count
@@ -94,6 +95,7 @@ For Docker deployments, the compose file uses `.env_docker`.
 ├── tasks/
 │   ├── data_loading/           # fetch and process NBA data
 │   └── data_ingesting/         # ingest vectors into Qdrant
+├── tests/                      # pytest: name matching, intent parser
 ├── nba_data/                   # raw and processed parquet files
 ├── deploy.sh                   # NAS deployment script
 ├── docker-compose.yml
