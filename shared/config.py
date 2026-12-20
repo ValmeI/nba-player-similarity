@@ -1,7 +1,9 @@
-from typing import Literal, ClassVar
+from typing import Literal
 from pydantic_settings import BaseSettings
 from pydantic import Field
 import os
+
+BASE_DIR = "/app" if os.path.exists("/app") else "."
 
 
 class Settings(BaseSettings):
@@ -25,41 +27,24 @@ class Settings(BaseSettings):
     LOG_TO_CONSOLE: bool
     LOG_ERRORS_TO_SEPARATE_FILE: bool
 
-    cpu_count: ClassVar[int] = os.cpu_count()
-    MAX_WORKERS: int = Field(default=min(1, cpu_count), gt=0, env="MAX_WORKERS")  # Default to 1 if not set
+    MAX_WORKERS: int = Field(..., gt=0)
 
     FUZZ_THRESHOLD_LOCAL_STATS_FILE: int = Field(..., ge=0, le=100)
     FUZZ_THRESHOLD_LOCAL_NAME: int = Field(..., ge=0, le=100)
 
-    IS_DOCKER: bool = Field(default=os.path.exists("/app"), description="Detect if running inside Docker")
-    BASE_DIR: str = Field(default_factory=lambda: "/app" if os.path.exists("/app") else ".")
-    RAW_NBA_DATA_PATH: str = Field(
-        default_factory=lambda: os.path.join("/app" if os.path.exists("/app") else ".", "nba_data/raw_parquet_files")
-    )
-    PROCESSED_NBA_DATA_PATH: str = Field(
-        default_factory=lambda: os.path.join(
-            "/app" if os.path.exists("/app") else ".", "nba_data/processed_parquet_files"
-        )
-    )
-
-    RECENT_SEARCHES_ENABLED: bool = Field(default=True)
-    RECENT_SEARCHES_FILE_PATH: str = Field(
-        default_factory=lambda: os.path.join(
-            "/app" if os.path.exists("/app") else ".", "nba_data", "recent_searches", "recent_searches.json"
-        )
-    )
-    RECENT_SEARCHES_DISPLAY_LIMIT: int = Field(default=8, gt=0)
-    RECENT_SEARCHES_TTL_DAYS: int = Field(default=7, gt=0)
+    RECENT_SEARCHES_ENABLED: bool
+    RECENT_SEARCHES_DISPLAY_LIMIT: int = Field(..., gt=0)
+    RECENT_SEARCHES_TTL_DAYS: int = Field(..., gt=0)
 
     FETCH_RAW_DATA_FETCH: bool
     PROCESS_ALL_PLAYERS_METRIC: bool
     OWERWRITE_PLAYER_METRICS_IF_EXISTS: bool
 
-    NBA_API_RETRY_ATTEMPTS: int = Field(default=5, gt=0)
-    NBA_API_RETRY_WAIT_MIN: float = Field(default=3.0, ge=0.0)
-    NBA_API_RETRY_WAIT_MAX: float = Field(default=10.0, ge=0.0)
-    NBA_API_TIMEOUT: int = Field(default=30, gt=0)
-    NBA_API_RATE_LIMIT_DELAY: float = Field(default=0.6, ge=0.0)
+    NBA_API_RETRY_ATTEMPTS: int = Field(..., gt=0)
+    NBA_API_RETRY_WAIT_MIN: float = Field(..., ge=0.0)
+    NBA_API_RETRY_WAIT_MAX: float = Field(..., ge=0.0)
+    NBA_API_TIMEOUT: int = Field(..., gt=0)
+    NBA_API_RATE_LIMIT_DELAY: float = Field(..., ge=0.0)
 
     API_REQUEST_TIMEOUT: int
     STREAMLIT_TITLE: str
@@ -72,11 +57,24 @@ class Settings(BaseSettings):
     LLM_MAX_TOKENS: int
     LLM_PROMPT_TEMPLATE: str
 
-    LLM_INTENT_TEMPERATURE: float = Field(default=0.0, ge=0.0, le=1.0)
-    LLM_INTENT_MAX_TOKENS: int = Field(default=150, gt=0)
+    LLM_INTENT_TEMPERATURE: float = Field(..., ge=0.0, le=1.0)
+    LLM_INTENT_MAX_TOKENS: int = Field(..., gt=0)
 
     FRONTEND_VERSION: str
     BACKEND_VERSION: str
+
+    # Paths follow from where the code runs (/app in Docker), so they are not settings.
+    @property
+    def RAW_NBA_DATA_PATH(self) -> str:
+        return os.path.join(BASE_DIR, "nba_data", "raw_parquet_files")
+
+    @property
+    def PROCESSED_NBA_DATA_PATH(self) -> str:
+        return os.path.join(BASE_DIR, "nba_data", "processed_parquet_files")
+
+    @property
+    def RECENT_SEARCHES_FILE_PATH(self) -> str:
+        return os.path.join(BASE_DIR, "nba_data", "recent_searches", "recent_searches.json")
 
     class Config:
         case_sensitive = True
@@ -84,6 +82,6 @@ class Settings(BaseSettings):
 
 
 try:
-    settings = Settings()
+    settings = Settings()  # pyright: ignore[reportCallIssue]  # values come from the env file
 except Exception as e:
     raise ValueError(f"Environment validation failed: {str(e)}") from e

@@ -68,3 +68,8 @@ What was decided in this repo, why, and what was not done.
 ## uv for dependencies
 - **Chosen:** `pyproject.toml` with a committed `uv.lock`. The Dockerfile installs into the system Python (`UV_PROJECT_ENVIRONMENT=/usr/local`) with a cached dependency layer. Python is pinned to the minor version 3.12.
 - **Status:** active
+
+## Every setting is required
+- **Chosen:** No setting has a default in `shared/config.py`. A missing key stops the app at startup with its name. `.env_EXAMPLE` lists every key with one comment. The data paths are not settings: they follow from where the code runs (`/app` in Docker, else the repo folder).
+- **Not chosen:** Defaults in code. Why: a default hides a missing key. `MAX_WORKERS` had `min(1, cpu_count)` as default, which is always 1.
+- **Status:** active
