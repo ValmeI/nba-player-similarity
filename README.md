@@ -75,7 +75,7 @@ Copy `.env_EXAMPLE` to `.env` and fill in your values. Every key is required: a 
 
 - **Qdrant** — host, port, collection name, vector settings
 - **FastAPI** — host, port, worker count
-- **LLM** — API key, model, temperature, intent parsing settings
+- **LLM** — API key, model, reasoning effort, intent parsing settings
 - **Recent Searches** — enabled flag, display limit, TTL
 
 For Docker deployments, the compose file uses `.env_docker`.

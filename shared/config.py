@@ -53,11 +53,10 @@ class Settings(BaseSettings):
 
     LLM_API_KEY: str
     LLM_MODEL_NAME: str
-    LLM_TEMPERATURE: float = Field(..., ge=0.0, le=1.0)
+    LLM_REASONING_EFFORT: Literal["none", "low", "medium", "high"]
     LLM_MAX_TOKENS: int
     LLM_PROMPT_TEMPLATE: str
 
-    LLM_INTENT_TEMPERATURE: float = Field(..., ge=0.0, le=1.0)
     LLM_INTENT_MAX_TOKENS: int = Field(..., gt=0)
 
     FRONTEND_VERSION: str

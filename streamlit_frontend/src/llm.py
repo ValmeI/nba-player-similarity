@@ -29,8 +29,8 @@ def generate_analysis(user_req_players_stats: list, similar_player_stats: list) 
             {"role": "system", "content": settings.LLM_PROMPT_TEMPLATE},
             {"role": "user", "content": context},
         ],
-        max_tokens=settings.LLM_MAX_TOKENS,
-        temperature=settings.LLM_TEMPERATURE,
+        max_completion_tokens=settings.LLM_MAX_TOKENS,
+        reasoning_effort=settings.LLM_REASONING_EFFORT,
     )
 
     output = reply_text(response)

@@ -59,8 +59,8 @@ def parse_user_intent(user_input: str) -> dict:
                 {"role": "system", "content": INTENT_SYSTEM_PROMPT},
                 {"role": "user", "content": user_input},
             ],
-            max_tokens=settings.LLM_INTENT_MAX_TOKENS,
-            temperature=settings.LLM_INTENT_TEMPERATURE,
+            max_completion_tokens=settings.LLM_INTENT_MAX_TOKENS,
+            reasoning_effort=settings.LLM_REASONING_EFFORT,
         )
 
         raw_output = reply_text(response)

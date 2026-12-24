@@ -37,6 +37,12 @@ What was decided in this repo, why, and what was not done.
 - **Why:** Inputs like "guards similar to Kobe from the 90s" need the player and the filters pulled apart.
 - **Status:** active
 
+## Both LLM calls use gpt-6-luna with reasoning effort none
+- **Chosen:** `gpt-6-luna` for the analysis and the intent parser, `LLM_REASONING_EFFORT = "none"`, limits sent as `max_completion_tokens`.
+- **Not chosen:** `gpt-4.1-mini`. Why: OpenAI shuts it down on 14.01.2027. Effort `low`. Why: reasoning tokens count against the 200-token limit and the analysis came back empty.
+- **Cost:** The model takes no `temperature`, so the temperature settings are gone. `openai` moved from 1.59.6 to 2.14.0 (the old types have no `none`).
+- **Status:** active
+
 ## Upsert to Qdrant in batches
 - **Chosen:** Players are upserted in batches of 100.
 - **Not chosen:** One request per player. Why: it caused a lot of HTTP overhead on the slow NAS.
